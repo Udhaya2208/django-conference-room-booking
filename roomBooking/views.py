@@ -62,7 +62,6 @@ def logout_page(request):
     return redirect('loginPage')
 
 
-@validate_session_token
 def dashboard(request):
     rooms = RoomsAvailable.objects.all()
     return render(request, 'roomBooking/dashboard.html', {'rooms': rooms})
