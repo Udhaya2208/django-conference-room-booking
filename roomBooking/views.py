@@ -2,6 +2,7 @@ import datetime
 import json
 import secrets
 import time
+from .forms import SignUpForm
 from django.utils.text import slugify
 from django.contrib.auth import login, logout
 from django.contrib import messages
@@ -43,6 +44,17 @@ def loginPage(request):
         form = LoginForm()
 
     return render(request, 'roomBooking/login_page.html', {'form': form})
+def signupPage(request):
+    if request.method == 'POST':
+        form = SignUpForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Account created successfully. Please log in.')
+            return redirect('loginPage')
+        messages.error(request, 'Please fix the errors below.')
+    else:
+        form = SignUpForm()
+    return render(request, 'roomBooking/signup_page.html', {'form': form})
 
 
 def logout_page(request):
