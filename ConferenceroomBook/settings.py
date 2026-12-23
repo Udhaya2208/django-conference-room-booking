@@ -83,8 +83,13 @@ WSGI_APPLICATION = 'ConferenceroomBook.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
+import ssl
 
 DB_HOST = os.getenv('DB_HOST', 'localhost')
+
+ssl_context = ssl.create_default_context()
+ssl_context.check_hostname = False
+ssl_context.verify_mode = ssl.CERT_NONE
 
 DATABASES = {
     'default': {
@@ -94,7 +99,10 @@ DATABASES = {
         'PASSWORD': os.getenv('DB_PASSWORD'),
         'HOST': DB_HOST,
         'PORT': os.getenv('DB_PORT', '3306'),
-        'OPTIONS': {} if DB_HOST in ('localhost', '127.0.0.1') else {'ssl': {}},
+        'OPTIONS': {} if DB_HOST in ('localhost', '127.0.0.1') else {
+            'connect_timeout': 5,
+            'ssl': ssl_context,
+        },
     }
 }
 
