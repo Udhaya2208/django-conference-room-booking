@@ -38,8 +38,6 @@ CSRF_TRUSTED_ORIGINS = [
     "https://*.vercel.app",
 ]
 
-
-
 # Application definition
 
 INSTALLED_APPS = [
@@ -86,16 +84,21 @@ WSGI_APPLICATION = 'ConferenceroomBook.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
+DB_HOST = os.getenv('DB_HOST', 'localhost')
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': os.getenv('DB_NAME'),
         'USER': os.getenv('DB_USER'),
         'PASSWORD': os.getenv('DB_PASSWORD'),
-        'HOST': os.getenv('DB_HOST', 'localhost'),
+        'HOST': DB_HOST,
         'PORT': os.getenv('DB_PORT', '3306'),
+        'OPTIONS': {} if DB_HOST in ('localhost', '127.0.0.1') else {'ssl': {}},
     }
 }
+
+
 
 
 # Password validation

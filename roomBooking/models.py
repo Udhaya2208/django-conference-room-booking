@@ -33,7 +33,7 @@ class RoomsAvailable(models.Model):
     roomId = models.IntegerField(primary_key = True)
     roomName = models.CharField(max_length = 100)
     roomCapacity = models.IntegerField()
-    roomImages = models.ImageField(upload_to='roomImages')
+    
     roomMonitor = models.BooleanField(default=False)
     whiteBoard = models.BooleanField(default=False)
     videoConferencing = models.BooleanField(default=False)
@@ -42,6 +42,16 @@ class RoomsAvailable(models.Model):
         verbose_name="Under Maintenance",
         help_text="Check this box to disable room bookings and mark as maintenance"
     )
+    roomImages = models.ImageField(upload_to='room_images/', blank=True, null=True)
+    roomImageUrl = models.URLField(max_length=500, blank=True, null=True)
+
+    @property
+    def get_image_url(self):
+        if self.roomImageUrl:
+            return self.roomImageUrl
+        if self.roomImages:
+            return self.roomImages.url
+        return "https://unsplash.com"
 
     def __str__(self):
         return f"{self.roomName} ('Maintenance' if self.is_maintenance else 'Active')"

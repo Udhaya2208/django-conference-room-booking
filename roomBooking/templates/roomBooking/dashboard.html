@@ -60,8 +60,9 @@
             {% for room in rooms %}
             <div class="room-card box-shadow">
                 <div class="image-container">
-                    <img src="{{ room.roomImages.url }}" alt="{{ room.roomName }}">
-                </div>
+    <img src="{{ room.get_image_url }}" alt="{{ room.roomName }}">
+</div>
+
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <h3 class="mb-0">{{ room.roomName }}</h3>
