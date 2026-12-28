@@ -102,3 +102,22 @@ Configure the following values in your local `.env` file:
 * GitHub: [Udhaya2208](https://github.com/Udhaya2208)
 
 
+
+## Sample data and admin
+
+```bash
+python manage.py seed_rooms        # adds 4 rooms if there are none
+python manage.py createsuperuser   # admin panel at /admin/
+```
+
+Without `DB_NAME` set, the app uses a local SQLite file.
+
+## Deploy on Vercel
+
+1. Create a hosted MySQL database (for example Aiven or TiDB Cloud).
+2. On your computer, put its details in `.env` (`DB_SSL=True`), then run `migrate`, `seed_rooms` and `createsuperuser`.
+3. Push to GitHub and import the repository in Vercel.
+4. In Vercel, add the variables from `.env.example`, with `DEBUG=False` and a new `SECRET_KEY`.
+5. Deploy.
+
+Images uploaded in the admin panel do not persist on Vercel. Add them to `roomBooking/static/media/roomImages/`, commit, then select by path.

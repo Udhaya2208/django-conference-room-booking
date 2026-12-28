@@ -52,14 +52,13 @@
             slot.dataset.index = i;
 
             slot.addEventListener("click", () => {
-            if (datePicker.value < todayStr) return;
+            if (row.dataset.maintenance || datePicker.value < todayStr) return;
             if (slot.classList.contains("booked") || slot.classList.contains("past")) return;
 
-            const roomName = (row.dataset.roomName || "").toLowerCase().replace(/\s+/g, '-');
-            const selectedDate = datePicker.value; // Get the chosen calendar date
+                        const selectedDate = datePicker.value; // Get the chosen calendar date
 
             // Pass the date in the query string
-            window.location.href = `/Book_Room/${roomId}/${roomName}/?date=${selectedDate}`;
+            window.location.href = `${row.dataset.url}?date=${selectedDate}`;
         });
 
             track.appendChild(slot);

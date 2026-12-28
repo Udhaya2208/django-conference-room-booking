@@ -46,6 +46,19 @@ class SignUpForm(UserCreationForm):
         })
     )
 
+    def clean_email(self):
+        email = self.cleaned_data['email'].strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError('An account with this email already exists. Log in instead.')
+        return email
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.email = self.cleaned_data['email']
+        if commit:
+            user.save()
+        return user
+
     class Meta:
         model = User
         fields = ('username', 'email')

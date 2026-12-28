@@ -1,3 +1,4 @@
+import os
 import threading
 from django.core.mail import send_mail
 from django.conf import settings
@@ -39,6 +40,10 @@ def _send_booking_email_task(recipient_email, room_name, date, start_time, end_t
         print(f"[EMAIL ERROR]: SMTP failed with error -> {e}\n")
 
 def send_booking_email(recipient_email, room_name, date, start_time, end_time, action="confirmed"):
+
+    if os.getenv('VERCEL'):  # serverless freezes background threads, so send now
+        _send_booking_email_task(recipient_email, room_name, date, start_time, end_time, action)
+        return
 
     email_thread = threading.Thread(
         target=_send_booking_email_task,

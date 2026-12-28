@@ -47,6 +47,7 @@
                     <div class="d-flex justify-content-between align-items-start mb-3 pb-2 border-bottom">
                         <div>
                             <h5 class="fw-bold text-dark mb-0">{{ booked.bookedRoom }}</h5>
+                            {% if booked.roomId.is_maintenance %}<span class="badge bg-warning text-dark">Under maintenance</span>{% endif %}
                            
                         </div>
                         {% if booked.can_modify %}
@@ -90,11 +91,13 @@
                     <!-- Action Buttons -->
                     <div class="mt-auto pt-3 border-top d-flex gap-2 justify-content-end align-items-center">
                         {% if booked.can_modify %}
+                        {% if booked.roomId.is_maintenance %}<button type="button" class="btn btn-secondary btn-sm px-3" disabled>Modify</button>{% else %}
                         <a href="{% url 'Book_Room' booked.roomId.roomId booked.bookedRoom|slugify %}?modify_id={{ booked.id }}" class="text-decoration-none">
                             <button type="button" class="btn btn-warning btn-sm text-white fw-semibold px-3 rounded-2 " style="background-color: rgb(9 15 26);">
                                 Modify
                             </button>
                         </a>
+                        {% endif %}
                         <button type="button"
                                 class="btn btn-danger btn-sm px-3 rounded-2 cancel-trigger-btn"
                                 data-id="{{ booked.id }}"

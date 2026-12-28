@@ -1,77 +1,33 @@
-{% load static %}
-
-<!DOCTYPE html>
-
+{% load static %}<!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up</title>
+    <title>Sign up · DeskSpace</title>
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
 </head>
-
-<body class="bg-light">
+<body class="auth-page">
     {% include "roomBooking/custom-alert.html" %}
-
-    <div class="container d-flex justify-content-center align-items-center min-vh-100">
-        <div class="card shadow p-4" style="width: 400px;">
-            <form method="POST">
-                {% csrf_token %}
-                <h4 class="text-center mb-3">Sign Up</h4>
-
-                {% if form.non_field_errors %}
-                <div class="text-danger small mb-2">{{ form.non_field_errors }}</div>
-                {% endif %}
-
-                <div class="mb-3">
-                    <label class="form-label">Enter Username</label>
-                    {{ form.username }}
-                    {% if form.username.errors %}
-                    <div class="text-danger small">{{ form.username.errors }}</div>
-                    {% endif %}
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Enter Email</label>
-                    {{ form.email }}
-                    {% if form.email.errors %}
-                    <div class="text-danger small">{{ form.email.errors }}</div>
-                    {% endif %}
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Enter your Password</label>
-                    {{ form.password1 }}
-                    {% if form.password1.errors %}
-                    <div class="text-danger small">{{ form.password1.errors }}</div>
-                    {% endif %}
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Confirm Password</label>
-                    {{ form.password2 }}
-                    {% if form.password2.errors %}
-                    <div class="text-danger small">{{ form.password2.errors }}</div>
-                    {% endif %}
-                </div>
-                <div class="d-flex justify-content-center mt-4">
-                    <button class="btn records-btn w-50 text-white" style="background-color: rgb(9 15 26);"
-                        type="submit">Sign Up</button>
-                </div>
-                <p class="text-center mt-3 mb-0">
-                   Already have an account? <a href="{% url 'loginPage' %}">Login</a>
-                </p>
-            </form>
-        </div>
-    </div>
-
-    {% if messages %}
-    {% for message in messages %}
-    <script>
-        showAlert("{{ message|escapejs }}", "{{ message.tags|escapejs }}");
-    </script>
-    {% endfor %}
-    {% endif %}
-
+    <main class="auth-card">
+        <a class="brand" href="{% url 'dashboard' %}">DeskSpace</a>
+        <h1>Create your account</h1>
+        <form method="POST" novalidate>
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
+            {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+            <button class="btn book-btn w-100 text-white" type="submit">Create account</button>
+        </form>
+        <p class="mt-3 mb-0 text-center">Already have an account? <a href="{% url 'loginPage' %}">Log in</a></p>
+    </main>
+    {% for message in messages %}<script>showAlert("{{ message|escapejs }}", "{{ message.tags|escapejs }}");</script>{% endfor %}
 </body>
-
 </html>

@@ -54,7 +54,7 @@ class RoomsAvailable(models.Model):
         return "https://unsplash.com"
 
     def __str__(self):
-        return f"{self.roomName} ('Maintenance' if self.is_maintenance else 'Active')"
+        return f"{self.roomName} ({'Maintenance' if self.is_maintenance else 'Active'})"
 
 class Booking(models.Model):
 

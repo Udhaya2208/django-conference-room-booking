@@ -6,12 +6,27 @@ from .forms import SignUpForm
 from django.utils.text import slugify
 from django.contrib.auth import login, logout
 from django.contrib import messages
+from django.conf import settings
+from django.db import transaction
+from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
 from .decorators import validate_session_token
 from .models import RoomsAvailable, Booking, UserProfile
 from .forms import LoginForm
 from .services import send_booking_email
+
+
+def start_session(user, response):
+    """Issue the single-session token checked by validate_session_token."""
+    token = secrets.token_hex(32)
+    response.set_cookie(
+        'session_info', json.dumps({"session_token": token, "expiry": int(time.time()) + 7200}),
+        max_age=7200, httponly=True, samesite='Lax', secure=not settings.DEBUG)
+    profile, _ = UserProfile.objects.get_or_create(user=user)
+    profile.session_token = token
+    profile.save()
+    return response
 
 
 def loginPage(request):
@@ -24,17 +39,7 @@ def loginPage(request):
             user = form.get_user()
             login(request, user)
 
-            response = redirect("dashboard")
-            session_token = secrets.token_hex(32)
-            cookie_data = {
-                "session_token": session_token,
-                "expiry": int(time.time()) + 7200
-            }
-            response.set_cookie('session_info', json.dumps(cookie_data), max_age=7200)
-
-            profile, _ = UserProfile.objects.get_or_create(user=user)
-            profile.session_token = session_token
-            profile.save()
+            response = start_session(user, redirect("dashboard"))
 
             messages.success(request, "Login successful!")
             return response
@@ -45,12 +50,16 @@ def loginPage(request):
 
     return render(request, 'roomBooking/login_page.html', {'form': form})
 def signupPage(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+
     if request.method == 'POST':
         form = SignUpForm(request.POST)
         if form.is_valid():
-            form.save()
-            messages.success(request, 'Account created successfully. Please log in.')
-            return redirect('loginPage')
+            user = form.save()
+            login(request, user)
+            messages.success(request, 'Account created. Welcome to DeskSpace!')
+            return start_session(user, redirect('dashboard'))
         messages.error(request, 'Please fix the errors below.')
     else:
         form = SignUpForm()
@@ -59,7 +68,9 @@ def signupPage(request):
 
 def logout_page(request):
     logout(request)
-    return redirect('loginPage')
+    response = redirect('dashboard')
+    response.delete_cookie('session_info')
+    return response
 
 
 def dashboard(request):
@@ -108,7 +119,7 @@ def my_booking(request):
     # 1. Cancel Booking
     if request.method == 'POST':
         item_id = request.POST.get('id')
-        booking = Booking.objects.filter(id=item_id, bookedByUsername=request.user).first()
+        booking = Booking.objects.filter(id=item_id if str(item_id).isdigit() else None, bookedByUsername=request.user).first()
 
         if not booking:
             return JsonResponse({'status': 'error', 'message': 'Booking not found or permission denied.'}, status=404)
@@ -178,6 +189,7 @@ def my_booking(request):
                 'startTime': format_time_12h(booking.startTime),
                 'endTime': format_time_12h(booking.endTime),
                 'can_modify': can_modify,
+                'maintenance': bool(booking.roomId and booking.roomId.is_maintenance),
                 'modify_url': modify_url
             })
 
@@ -199,6 +211,7 @@ def my_booking(request):
 
 
 @validate_session_token
+@transaction.atomic
 def Book_Room(request, roomId, roomName=None):
     current_room = get_object_or_404(RoomsAvailable, roomId=roomId)
     real_room_name = current_room.roomName
@@ -218,6 +231,8 @@ def Book_Room(request, roomId, roomName=None):
     modify_info = None
 
     # Handle Modifications
+    if modify_id and not str(modify_id).isdigit():
+        modify_id = None
     if modify_id:
         modifying_booking = Booking.objects.filter(id=modify_id, bookedByUsername=request.user).first()
         if modifying_booking:
@@ -270,9 +285,17 @@ def Book_Room(request, roomId, roomName=None):
         if not (raw_date and raw_start and raw_end):
             return JsonResponse({'status': 'error', 'message': 'Please select a date and time slot.'}, status=400)
 
-        booked_date = datetime.date.fromisoformat(raw_date)
+        try:
+            booked_date = datetime.date.fromisoformat(raw_date)
+        except ValueError:
+            booked_date = None
         start_time = parse_time_obj(raw_start)
         end_time = parse_time_obj(raw_end)
+        if not booked_date or start_time is None or end_time is None \
+                or any(t.minute % 30 or t.second for t in (start_time, end_time)):
+            return JsonResponse({'status': 'error', 'message': 'Please pick a valid date and time slot.'}, status=400)
+        if booked_date > today + datetime.timedelta(days=92):
+            return JsonResponse({'status': 'error', 'message': 'You can book up to 3 months ahead.'}, status=400)
 
         if booked_date < today:
             return JsonResponse({'status': 'error', 'message': 'Cannot book for past dates.'}, status=400)
@@ -321,13 +344,13 @@ def Book_Room(request, roomId, roomName=None):
 
             check_date += datetime.timedelta(days=1)
 
-        # Overlap Check
+        # Overlap check. Lock the room row so two people cannot take the same slot at once.
+        RoomsAvailable.objects.select_for_update().get(pk=current_room.pk)
         overlap_qs = Booking.objects.filter(
-            roomId=current_room,
-            bookedDate=booked_date,
-            startTime__lt=datetime.time(23, 59, 59) if is_midnight else end_time,
-            endTime__gt=start_time
-        )
+            Q(endTime__gt=start_time) | Q(endTime=datetime.time(0, 0)),
+            roomId=current_room, bookedDate=booked_date)
+        if not is_midnight:
+            overlap_qs = overlap_qs.filter(startTime__lt=end_time)
         if modifying_booking:
             overlap_qs = overlap_qs.exclude(id=modifying_booking.id)
 
@@ -358,14 +381,14 @@ def Book_Room(request, roomId, roomName=None):
             action_type = "confirmed"
 
         # Trigger Email
-        send_booking_email(
+        transaction.on_commit(lambda: send_booking_email(
             recipient_email=request.user.email,
             room_name=real_room_name,
             date=str(booked_date),
             start_time=start_time.strftime('%I:%M %p'),
             end_time=end_time.strftime('%I:%M %p'),
             action=action_type
-        )
+        ))
 
         start_index = (start_time.hour * 60 + start_time.minute) // 30
         end_index = 47 if is_midnight else ((end_time.hour * 60 + end_time.minute) // 30) - 1

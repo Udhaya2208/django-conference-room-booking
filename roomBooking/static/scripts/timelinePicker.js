@@ -321,6 +321,12 @@
 
         if (slotIndex < 0 || slotIndex >= TOTAL_SLOTS || isSlotDisabled(slotIndex)) return;
 
+        // Touch screens cannot drag: tap a start slot, then tap a later slot to extend
+        if (window.matchMedia("(pointer: coarse)").matches && formStartTime.value && slotIndex > dragStartIndex) {
+            let free = true;
+            for (let i = dragStartIndex; i <= slotIndex; i++) free = free && !isSlotDisabled(i);
+            if (free) { applySelection(dragStartIndex, slotIndex); return; }
+        }
         isMouseDown = true;
         dragStartIndex = slotIndex;
         applySelection(slotIndex, slotIndex);

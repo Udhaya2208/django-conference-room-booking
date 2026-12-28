@@ -33,3 +33,11 @@ function hideAlert() {
         alertTimeout = null;
     }
 }
+
+// Send people to login if their session expired during a background request
+const nativeFetch = window.fetch.bind(window);
+window.fetch = async (...args) => {
+    const response = await nativeFetch(...args);
+    if (response.status === 401) window.location.href = "/login/";
+    return response;
+};

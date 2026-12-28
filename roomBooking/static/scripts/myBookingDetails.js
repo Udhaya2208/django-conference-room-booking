@@ -55,11 +55,9 @@ async function loadBookings(recordType, btnElement) {
                 : `<span class="badge bg-secondary text-white rounded-pill px-3 py-1" title="Locked: Cannot modify within 15 mins of start time">Locked</span>`;
 
             const actionHtml = b.can_modify
-                ? `<a href="${b.modify_url}" class="text-decoration-none">
-                       <button type="button" class="btn btn-warning btn-sm text-white fw-semibold px-3 rounded-2" style="background-color: rgb(9 15 26);">
-                           Modify
-                       </button>
-                   </a>
+                ? `${b.maintenance
+      ? '<button type="button" class="btn btn-secondary btn-sm px-3" disabled>Modify</button>'
+      : `<a href="${b.modify_url}" class="btn btn-sm text-white px-3" style="background-color: rgb(9 15 26);">Modify</a>`}
                    <button type="button" 
                            class="btn btn-danger btn-sm px-3 rounded-2 cancel-trigger-btn"
                            data-id="${b.id}"
@@ -81,6 +79,7 @@ async function loadBookings(recordType, btnElement) {
                             <div class="d-flex justify-content-between align-items-start mb-3 pb-2 border-bottom">
                                 <div>
                                     <h5 class="fw-bold text-dark mb-0">${b.roomName}</h5>
+                                    ${b.maintenance ? '<span class="badge bg-warning text-dark">Under maintenance</span>' : ''}
                                     <small class="text-muted">Booking #${b.id}</small>
                                 </div>
                                 ${badgeHtml}

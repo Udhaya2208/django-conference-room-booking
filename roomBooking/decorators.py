@@ -13,7 +13,10 @@ def validate_session_token(view_func):
     def _wrapped_view(request, *args, **kwargs):
         def session_fail():
             logout(request)
-            response = redirect("loginPage")
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                response = JsonResponse({'status': 'error', 'message': 'Session expired. Please log in again.'}, status=401)
+            else:
+                response = redirect("loginPage")
             response.delete_cookie("session_info")
             return response
 
