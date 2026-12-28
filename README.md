@@ -22,58 +22,59 @@ A web-based conference room booking application built with **Python, Django, and
 ## Installation
 
 1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/Udhaya2208/django-conference-room-booking.git
-   ```
+```bash
+git clone https://github.com/Udhaya2208/django-conference-room-booking.git
+```
 
 2. Navigate to the project folder:
-
-   ```bash
-   cd django-conference-room-booking
-   ```
+```bash
+cd django-conference-room-booking
+```
 
 3. Create and activate a virtual environment:
-
-   ```bash
-   python -m venv venv
-   ```
-
-   Windows PowerShell:
-
-   ```powershell
-   .\venv\Scripts\Activate.ps1
-   ```
+```bash
+python -m venv venv
+```
+Windows PowerShell:
+```powershell
+.\venv\Scripts\Activate.ps1
+```
 
 4. Install the dependencies:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
+```bash
+pip install -r requirements.txt
+```
 
 5. Create your environment file:
-
-   ```powershell
-   Copy-Item .env.example .env
-   ```
+```powershell
+Copy-Item .env.example .env
+```
 
 6. Update `.env` with your own Django secret key, MySQL database credentials, and email configuration.
 
 7. Apply database migrations:
+```bash
+python manage.py migrate
+```
 
-   ```bash
-   python manage.py migrate
-   ```
+8. Create an admin superuser account:
+```bash
+python manage.py createsuperuser
+```
 
-8. Start the development server:
+9. *(Optional)* Load sample conference room data:
+```bash
+python manage.py seed_rooms
+```
 
-   ```bash
-   python manage.py runserver
-   ```
+10. Start the development server:
+```bash
+python manage.py runserver
+```
 
-9. Open the application:
-
-   http://127.0.0.1:8000/
+11. Open the application:
+* Main app: http://127.0.0.1:8000/
+* Admin panel: http://127.0.0
 
 ## Environment Variables
 
@@ -98,16 +99,13 @@ Configure the following values in your local `.env` file:
 ## Author
 
 **Udhaya P.**
-
 * GitHub: [Udhaya2208](https://github.com/Udhaya2208)
-
-
 
 ## Sample data and admin
 
 ```bash
 python manage.py seed_rooms        # adds 4 rooms if there are none
-python manage.py createsuperuser   # admin panel at /admin/
+python manage.py createsuperuser   # create admin user to access /admin/
 ```
 
 Without `DB_NAME` set, the app uses a local SQLite file.
