@@ -54,7 +54,7 @@
     {% block body %}
     <header class="hero-band">
         <h1>Find a free room. Book it in under a minute.</h1>
-        <p>See live availability, pick a half-hour slot and get an email confirmation.</p>
+        <p>See live availability, pick a room, and book it.</p>
         <a href="#rooms" class="cta">See rooms</a>
         {% if not request.user.is_authenticated %}<a href="{% url 'signup' %}" class="cta ghost">Create account</a>{% endif %}
     </header>
